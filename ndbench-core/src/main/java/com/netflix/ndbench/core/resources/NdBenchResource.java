@@ -19,7 +19,6 @@ package com.netflix.ndbench.core.resources;
 
 import com.google.inject.Inject;
 import com.netflix.ndbench.api.plugin.NdBenchAbstractClient;
-import com.netflix.ndbench.api.plugin.NdBenchClient;
 import com.netflix.ndbench.api.plugin.NdBenchMonitor;
 import com.netflix.ndbench.api.plugin.annotations.NdBenchClientPlugin;
 import com.netflix.ndbench.core.DataBackfill;
@@ -28,8 +27,6 @@ import com.netflix.ndbench.core.NdBenchDriver;
 import com.netflix.ndbench.core.config.IConfiguration;
 import com.netflix.ndbench.core.generators.KeyGenerator;
 import com.netflix.ndbench.core.util.LoadPattern;
-import com.sun.jersey.multipart.FormDataParam;
-import groovy.lang.GroovyClassLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,30 +64,6 @@ public class NdBenchResource {
         this.ndBenchMonitor  = ndBenchMonitor;
     }
 
-
-    @Path("/initfromscript")
-    @POST
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response initfromscript(@FormDataParam("dynamicplugin") String dynamicPlugin) throws Exception {
-        try {
-            GroovyClassLoader gcl = new GroovyClassLoader();
-
-            Class classFromScript = gcl.parseClass(dynamicPlugin);
-
-            Object objectFromScript = classFromScript.newInstance();
-
-            NdBenchClient client = (NdBenchClient) objectFromScript;
-
-            ndBenchDriver.init(client);
-            return sendSuccessResponse("NdBench client - dynamic plugin initiated with script!");
-
-        } catch (Exception e) {
-            logger.error("Error initializing dynamic plugin from script", e);
-            return sendErrorResponse("script initialization failed for dynamic plugin!", e);
-
-        }
-    }
 
     @Path("/startDataFill")
     @GET
