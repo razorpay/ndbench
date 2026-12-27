@@ -46,7 +46,7 @@ public class CassJavaDriverManagerImpl implements CassJavaDriverManager {
                 sslContext = SSLContext.getInstance("TLS");
                 sslContext.init(null,tmf.getTrustManagers(),null);
             } catch (Exception e) {
-                e.printStackTrace();
+                org.slf4j.LoggerFactory.getLogger(CassJavaDriverManagerImpl.class).error("Error in registerCluster", e);
             }
         SSLOptions sslOptions = RemoteEndpointAwareJdkSSLOptions.builder().withSSLContext(sslContext).build();
 
